@@ -1,11 +1,65 @@
 (function () {
   "use strict";
-  var NAMES = window.NAMES, Sorter = window.Sorter;
+  var VOTE = window.VOTE, NAMES = VOTE.names, Ranking = window.Ranking;
   var byId = {}; NAMES.forEach(function (n) { byId[n.id] = n; });
-  var N = NAMES.length;
-  var KEY = "namevote.v1";
-  var SIG = NAMES.map(function (n) { return n.id; }).join(",");   // сброс сохранения, если список вариантов изменился
+  var N = NAMES.length, K = Math.min(VOTE.topK || N, N);
+  var KEY = "namevote.v2." + (VOTE.id || location.pathname);
+  var SIG = NAMES.map(function (n) { return n.id; }).join(",") + "|top" + K;   // сброс сохранения, если список или K изменились
   var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // «пятёрка лучших» / «пятёрка»; для необычных K — «топ-K»
+  var TOP_WORDS = { 1: ["лучший", "лучший"], 2: ["двойку лучших", "двойка"], 3: ["тройку лучших", "тройка"], 4: ["четвёрку лучших", "четвёрка"],
+    5: ["пятёрку лучших", "пятёрка"], 6: ["шестёрку лучших", "шестёрка"], 7: ["семёрку лучших", "семёрка"], 10: ["десятку лучших", "десятка"] };
+  var topAcc = (TOP_WORDS[K] || ["топ-" + K])[0], topNom = (TOP_WORDS[K] || ["", "топ-" + K])[1];
+
+  document.title = "Выбор названия — " + VOTE.title;
+  $app().innerHTML =
+    '<section id="screen-start" class="screen start" hidden>' +
+      '<div class="start-card">' +
+        '<div class="emoji" aria-hidden="true">🗳️</div>' +
+        '<p class="eyebrow" id="vote-title"></p>' +
+        '<h1>Выбор названия</h1>' +
+        '<p class="lead">Помоги выбрать название для продукта. Тебе будут показывать <b>два варианта</b> — тапни тот, который нравится больше.</p>' +
+        '<ul class="facts">' +
+          '<li id="fact-top"></li>' +
+          '<li id="fact-count"></li>' +
+          '<li>Можно вернуться на шаг назад. Прогресс сохраняется, если страница перезагрузится.</li>' +
+          '<li id="fact-copy"></li>' +
+        '</ul>' +
+        '<button id="btn-start" class="btn primary big" type="button">Начать</button>' +
+        '<div id="resume" class="resume" hidden>' +
+          '<p>Есть незаконченный опрос: пройдено <b id="resume-done">0</b>.</p>' +
+          '<button id="btn-resume" class="btn secondary" type="button">Продолжить</button>' +
+        '</div>' +
+        '<a class="muted-link" href="../">← Все голосования</a>' +
+      '</div>' +
+    '</section>' +
+    '<section id="screen-quiz" class="screen quiz" hidden>' +
+      '<header class="quiz-head">' +
+        '<button id="btn-back" class="btn ghost back" type="button" aria-label="Отменить последний выбор">← Назад</button>' +
+        '<div class="progress-text" id="progress-text" aria-live="polite"></div>' +
+      '</header>' +
+      '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><i id="bar-fill"></i></div>' +
+      '<div class="pair" id="pair">' +
+        '<button type="button" class="card" id="card-0" aria-keyshortcuts="ArrowLeft"></button>' +
+        '<div class="or" aria-hidden="true">или</div>' +
+        '<button type="button" class="card" id="card-1" aria-keyshortcuts="ArrowRight"></button>' +
+      '</div>' +
+      '<p class="hint" id="hint">Тап по карточке — выбор. На компьютере можно ← и →</p>' +
+    '</section>' +
+    '<section id="screen-final" class="screen final" hidden>' +
+      '<div class="final-card">' +
+        '<h1 id="final-title" tabindex="-1">Спасибо! 🎉</h1>' +
+        '<p class="lead" id="final-lead"></p>' +
+        '<ol id="result" class="result"></ol>' +
+        '<div class="actions">' +
+          '<button id="btn-copy" class="btn primary big" type="button">Скопировать</button>' +
+          '<button id="btn-restart" class="btn secondary" type="button">Пройти заново</button>' +
+        '</div>' +
+        '<p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>' +
+      '</div>' +
+    '</section>';
+  function $app() { return document.getElementById("app"); }
 
   var $ = function (id) { return document.getElementById(id); };
   var screens = { start: $("screen-start"), quiz: $("screen-quiz"), final: $("screen-final") };
@@ -23,6 +77,7 @@
     if (window.crypto && crypto.getRandomValues) return crypto.getRandomValues(new Uint32Array(1))[0];
     return Math.floor(Math.random() * 4294967296);
   }
+  function run(ids, answers) { return Ranking.run(ids, answers, K); }
   function allIds() { return NAMES.map(function (n) { return n.id; }); }
   function shuffled(ids, seed) {
     var r = mulberry32(seed), a = ids.slice();
@@ -33,7 +88,7 @@
 
   // ---------- Состояние ----------
   var state = null;      // { sig, seed, answers: [bool] }  answers[i] = «первый из пары (x) лучше»
-  var cur = null;        // результат Sorter.run для текущего состояния
+  var cur = null;        // результат Ranking.run для текущего состояния
   var order = null;
   var locked = false;
 
@@ -48,7 +103,7 @@
 
   function compute() {
     order = shuffled(allIds(), state.seed);
-    cur = Sorter.run(order, state.answers);
+    cur = run(order, state.answers);
   }
 
   function show(name) {
@@ -60,11 +115,13 @@
   // ---------- Старт ----------
   function showStart() {
     var s = load();
-    var max = Sorter.maxComparisons(N);
-    $("facts-count").textContent = Math.round(max * 0.95) + "–" + max;
+    $("vote-title").textContent = VOTE.title;
+    $("fact-top").innerHTML = "Из " + N + " вариантов выбираем <b>" + topAcc + "</b> — остальные места не определяются.";
+    $("fact-count").innerHTML = "Около <b>" + Math.round(Ranking.averageComparisons(N, K) / 5) * 5 + "</b> выборов — несколько минут.";
+    $("fact-copy").textContent = "Итоговый список можно скопировать и прислать автору в личку.";
     var r = $("resume");
     if (s && s.answers.length) {
-      var st = Sorter.run(shuffled(allIds(), s.seed), s.answers);
+      var st = run(shuffled(allIds(), s.seed), s.answers);
       r.hidden = false;
       $("resume-done").textContent = st.q ? s.answers.length + " из ~" + (st.done + st.ub) : "все";
     } else r.hidden = true;
@@ -122,23 +179,23 @@
     var chosenIsX = (side === 0) !== swap;                 // слева лежит y, если swap
     $("card-" + side).classList.add("chosen");
     $("card-" + (1 - side)).classList.add("dim");
-    var last = !Sorter.run(order, state.answers.concat([chosenIsX])).q;
+    var last = !run(order, state.answers.concat([chosenIsX])).q;
     if (last) { $("bar-fill").style.width = "100%"; $("bar").setAttribute("aria-valuenow", 100); }  // последний выбор — ровно 100 %
     setTimeout(function () {
       state.answers.push(chosenIsX);
-      save(); cur = Sorter.run(order, state.answers);
+      save(); cur = run(order, state.answers);
       render(true);
     }, reduceMotion ? 0 : (last ? 500 : 230));
   }
 
   function back() {
     if (locked || !state || !state.answers.length) return;
-    state.answers.pop(); save(); cur = Sorter.run(order, state.answers);
+    state.answers.pop(); save(); cur = run(order, state.answers);
     render(true);
   }
 
   // ---------- Финал ----------
-  function resultItems() { return cur.result.map(function (id) { return byId[id]; }); }
+  function resultItems() { return cur.result.slice(0, K).map(function (id) { return byId[id]; }); }
   function resultText() { return window.Format.formatList(resultItems()); }
 
   function showFinal() {
@@ -151,6 +208,7 @@
       var dm = document.createElement("span"); dm.className = "dm"; dm.textContent = it.domains.join(" / ");
       w.appendChild(nm); w.appendChild(dm); li.appendChild(p); li.appendChild(w); ol.appendChild(li);
     });
+    $("final-lead").textContent = "Вот твоя " + topNom + " — остальные места мы не определяли. Скопируй и пришли автору в личку.";
     resetCopyButton();
     show("final");
     startCelebration();
@@ -283,7 +341,7 @@
   var saved = load();
   if (saved && saved.answers.length) {
     var o = shuffled(allIds(), saved.seed);
-    var st = Sorter.run(o, saved.answers);
+    var st = run(o, saved.answers);
     if (!st.q) { state = saved; order = o; cur = st; showFinal(); return; }
   }
   showStart();
