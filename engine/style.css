@@ -140,3 +140,17 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index:
 .eyebrow { margin: 0 0 4px; color: var(--accent); font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; }
 .muted-link { display: inline-block; margin-top: 18px; color: var(--muted); font-size: .9rem; text-decoration: none; }
 .muted-link:hover { color: var(--accent); }
+
+/* Главная: список голосований */
+.home { display: grid; place-items: center; }
+.vote-list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 12px; text-align: left; }
+.vote-link {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; text-decoration: none; color: inherit; padding: 16px 18px; border-radius: 18px; background: var(--surface-2);
+  border: 2px solid transparent; transition: transform .15s ease, border-color .15s ease;
+}
+.vote-link:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; }
+@media (hover: hover) { .vote-link:hover { transform: translateY(-2px); border-color: var(--accent-2); } }
+.vote-link:active { transform: scale(.985); }
+.vote-link b { display: block; font-size: 1.15rem; letter-spacing: -.01em; }
+.vote-link span { display: block; color: var(--muted); font-size: .95rem; margin-top: 2px; }
+.vote-link::after { content: "→"; grid-column: 2; grid-row: 1 / span 2; color: var(--accent); font-weight: 800; font-size: 1.3rem; }

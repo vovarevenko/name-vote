@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex">
+  <title>Голосования</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🗳️%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="engine/style.css">
+</head>
+<body>
+  <main id="app" class="screen home">
+    <div class="start-card">
+      <div class="emoji" aria-hidden="true">🗳️</div>
+      <h1>Голосования</h1>
+      <p class="lead">Выбери голосование и пройди его — это пара минут. Результат можно скопировать и прислать автору.</p>
+      <ul class="vote-list" id="votes"></ul>
+      <noscript><p class="lead"><a href="task-messenger/">Таск-мессенджер</a></p></noscript>
+    </div>
+  </main>
+  <script src="votes.js"></script>
+  <script src="engine/home.js"></script>
+</body>
+</html>
