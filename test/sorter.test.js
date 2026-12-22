@@ -1,6 +1,9 @@
 // node test/sorter.test.js — проверка алгоритма: корректность, число выборов, честный прогресс.
 const assert = require("assert");
 const { run, maxComparisons } = require("../sorter.js");
+const { formatList } = require("../format.js");
+globalThis.window = globalThis; require("../data.js");
+const NAMES = globalThis.NAMES;
 
 function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
@@ -37,7 +40,7 @@ for (let n = 1; n <= 40; n++) {
 }
 
 // 2. Шумные/нетранзитивные ответы: всё равно завершается, в пределах лимита, все элементы на месте
-for (let n of [2, 5, 19, 33]) {
+for (let n of [2, 5, NAMES.length, 33]) {
   for (let rep = 0; rep < 200; rep++) {
     const { count, result } = play(n, () => r() < 0.5);
     assert(count <= maxComparisons(n));
@@ -45,14 +48,24 @@ for (let n of [2, 5, 19, 33]) {
   }
 }
 
-// 3. Статистика для 19 вариантов
-const N = 19, trials = 20000; let sum = 0, max = 0, min = 1e9;
+// 3. Статистика для текущего числа вариантов
+const N = NAMES.length, trials = 20000; let sum = 0, max = 0, min = 1e9;
 for (let t = 0; t < trials; t++) {
   const strength = Array.from({ length: N }, () => r());
-  const ids = Array.from({ length: N }, (_, i) => i); // порядок считается в run(), здесь только счёт
+  const ids = Array.from({ length: N }, (_, i) => i);
   const answers = []; let s;
   while ((s = run(ids, answers)).q) answers.push(strength[s.q[0]] > strength[s.q[1]]);
   sum += answers.length; max = Math.max(max, answers.length); min = Math.min(min, answers.length);
 }
-console.log(`n=19: bound=${maxComparisons(19)}, min=${min}, avg=${(sum / trials).toFixed(2)}, max=${max}`);
+console.log(`n=${N}: bound=${maxComparisons(N)}, min=${min}, avg=${(sum / trials).toFixed(2)}, max=${max}`);
+
+// 4. Данные и формат строки для копирования
+assert.strictEqual(new Set(NAMES.map(n => n.id)).size, N, "id должны быть уникальны");
+NAMES.forEach(n => assert(n.name && n.desc && n.domains.length >= 1, "неполный вариант: " + n.name));
+const lines = formatList(NAMES).split("\n");
+assert.strictEqual(lines.length, N);
+lines.forEach((l, i) => assert(new RegExp("^" + (i + 1) + "\\. [^,]+, [a-z0-9.]+( / [a-z0-9.]+)*$").test(l), "плохая строка: " + l));
+assert.strictEqual(formatList([{ name: "Recado", domains: ["recado.chat", "recado.so"] }, { name: "Stead", domains: ["stead.chat"] }]),
+  "1. Recado, recado.chat / recado.so\n2. Stead, stead.chat");
+assert(!NAMES.some(n => n.name === "Consider It Done"));
 console.log("OK");

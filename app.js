@@ -139,9 +139,7 @@
 
   // ---------- Финал ----------
   function resultItems() { return cur.result.map(function (id) { return byId[id]; }); }
-  function resultText() {
-    return resultItems().map(function (it, i) { return (i + 1) + ". " + it.name + ", " + it.domains[0]; }).join("\n");
-  }
+  function resultText() { return window.Format.formatList(resultItems()); }
 
   function showFinal() {
     var ol = $("result"); ol.textContent = "";
@@ -150,7 +148,7 @@
       var p = document.createElement("span"); p.className = "place"; p.textContent = (i + 1) + ".";
       var w = document.createElement("span");
       var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = it.name;
-      var dm = document.createElement("span"); dm.className = "dm"; dm.textContent = it.domains[0];
+      var dm = document.createElement("span"); dm.className = "dm"; dm.textContent = it.domains.join(" / ");
       w.appendChild(nm); w.appendChild(dm); li.appendChild(p); li.appendChild(w); ol.appendChild(li);
     });
     resetCopyButton();
