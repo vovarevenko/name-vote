@@ -111,7 +111,7 @@ h1 { margin: 0; letter-spacing: -.02em; }
 .result li:nth-child(odd) { background: var(--surface-2); }
 .result .place { font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
 .result .nm { font-weight: 700; white-space: nowrap; }
-.result .dm { color: var(--muted); font-weight: 500; margin-left: .35em; overflow-wrap: anywhere; }
+.result .dm { color: var(--muted); font-weight: 500; margin-left: .35em; display: inline-block; white-space: nowrap; }
 .result li:nth-child(-n+3) .nm { font-size: 1.1rem; }
 .actions { display: grid; gap: 10px; position: sticky; bottom: 0; margin: 0 -22px -28px; padding: 14px 22px max(18px, env(safe-area-inset-bottom)); background: linear-gradient(to bottom, transparent, var(--surface) 22%); border-radius: 0 0 28px 28px; }
 .copy-status { min-height: 1.4em; margin: 12px 0 0; color: var(--ok); font-weight: 650; }
