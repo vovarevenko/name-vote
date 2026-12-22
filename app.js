@@ -122,11 +122,13 @@
     var chosenIsX = (side === 0) !== swap;                 // слева лежит y, если swap
     $("card-" + side).classList.add("chosen");
     $("card-" + (1 - side)).classList.add("dim");
+    var last = !Sorter.run(order, state.answers.concat([chosenIsX])).q;
+    if (last) { $("bar-fill").style.width = "100%"; $("bar").setAttribute("aria-valuenow", 100); }  // последний выбор — ровно 100 %
     setTimeout(function () {
       state.answers.push(chosenIsX);
       save(); cur = Sorter.run(order, state.answers);
       render(true);
-    }, reduceMotion ? 0 : 230);
+    }, reduceMotion ? 0 : (last ? 500 : 230));
   }
 
   function back() {
