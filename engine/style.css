@@ -139,7 +139,7 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index:
 }
 
 /* Старт: метка голосования и ссылка на список */
-.start-card .link { margin-top: 20px; }
+.start-card .link { display: inline-block; margin-top: 20px; }
 .eyebrow { margin: 0 0 4px; color: var(--accent); font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; }
 
 /* Главная: список голосований */
