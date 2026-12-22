@@ -91,6 +91,8 @@ assert(votes >= 1, "не найдено ни одного голосования
 globalThis.window = globalThis; delete globalThis.VOTES; require("../votes.js");
 globalThis.VOTES.forEach(v => {
   assert(v.title && v.meta, "votes.js: нужны title и meta: " + v.path);
+  globalThis.window = globalThis; delete globalThis.VOTE; const df = path.join(__dirname, "..", v.path, "data.js"); delete require.cache[df]; require(df);
+  assert(v.meta.startsWith(globalThis.VOTE.names.length + " вариантов"), "votes.js: meta не совпадает с числом вариантов: " + v.path);
   assert(fs.existsSync(path.join(__dirname, "..", v.path, "index.html")), "votes.js: нет папки " + v.path);
 });
 assert.strictEqual(formatList([{ name: "Recado", domains: ["recado.chat", "recado.so"] }, { name: "Stead", domains: ["stead.chat"] }]),
