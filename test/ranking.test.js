@@ -67,7 +67,7 @@ for (const dir of fs.readdirSync(path.join(__dirname, ".."))) {
   globalThis.window = globalThis; delete globalThis.VOTE; require(file);
   const V = globalThis.VOTE, N = V.names.length, K = V.topK;
   votes++;
-  assert(V.title && K >= 1 && K <= N, dir + ": неверные title/topK");
+  assert(V.id && V.kicker && V.title && V.about && K >= 1 && K <= N, dir + ": нужны id, kicker, title, about, корректный topK");
   assert.strictEqual(new Set(V.names.map(n => n.id)).size, N, dir + ": id должны быть уникальны");
   V.names.forEach(n => assert(n.name && n.desc && n.domains.length >= 1, dir + ": неполный вариант " + n.name));
 
@@ -88,6 +88,11 @@ for (const dir of fs.readdirSync(path.join(__dirname, ".."))) {
   lines.forEach((l, i) => assert(new RegExp("^" + (i + 1) + "\\. [^,]+, [a-z0-9.]+( / [a-z0-9.]+)*$").test(l), "плохая строка: " + l));
 }
 assert(votes >= 1, "не найдено ни одного голосования");
+globalThis.window = globalThis; delete globalThis.VOTES; require("../votes.js");
+globalThis.VOTES.forEach(v => {
+  assert(v.title && v.meta, "votes.js: нужны title и meta: " + v.path);
+  assert(fs.existsSync(path.join(__dirname, "..", v.path, "index.html")), "votes.js: нет папки " + v.path);
+});
 assert.strictEqual(formatList([{ name: "Recado", domains: ["recado.chat", "recado.so"] }, { name: "Stead", domains: ["stead.chat"] }]),
   "1. Recado, recado.chat / recado.so\n2. Stead, stead.chat");
 console.log("OK");

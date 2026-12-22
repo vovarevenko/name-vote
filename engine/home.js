@@ -3,9 +3,10 @@
   "use strict";
   var ul = document.getElementById("votes");
   (window.VOTES || []).forEach(function (v) {
-    var li = document.createElement("li"), a = document.createElement("a"), t = document.createElement("b"), d = document.createElement("span");
+    var li = document.createElement("li"), a = document.createElement("a"), t = document.createElement("b"), m = document.createElement("span");
     a.className = "vote-link"; a.href = v.path;
-    t.textContent = v.title; d.textContent = v.desc;
-    a.appendChild(t); a.appendChild(d); li.appendChild(a); ul.appendChild(li);
+    t.textContent = v.title; m.textContent = v.meta || "";
+    a.appendChild(t); a.appendChild(m); li.appendChild(a); ul.appendChild(li);
   });
+  window.Typo.apply(document.getElementById("app"));
 })();

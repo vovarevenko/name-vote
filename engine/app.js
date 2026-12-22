@@ -11,21 +11,20 @@
   var TOP_WORDS = { 2: "двойка", 3: "тройка", 4: "четвёрка", 5: "пятёрка", 6: "шестёрка", 7: "семёрка", 10: "десятка" };
   var topNom = TOP_WORDS[K] || "топ-" + K;
 
-  document.title = "Выбор названия — " + VOTE.title;
+  document.title = VOTE.kicker + " — " + VOTE.title;
+  var T = window.Typo.typo;
   $app().innerHTML =
     '<section id="screen-start" class="screen start" hidden>' +
       '<div class="start-card">' +
-        '<div class="emoji" aria-hidden="true">🗳️</div>' +
-        '<p class="eyebrow" id="vote-title"></p>' +
-        '<h1>Выбор названия</h1>' +
-        '<p class="about" id="vote-about" hidden></p>' +
-        '<p class="lead">Тебе будут показывать <b>два варианта</b> — тапни тот, который нравится больше.</p>' +
+        '<p class="kicker" id="vote-kicker"></p>' +
+        '<h1 id="vote-title"></h1>' +
+        '<p class="about" id="vote-about"></p>' +
         '<button id="btn-start" class="btn primary big" type="button">Начать</button>' +
         '<div id="resume" class="resume" hidden>' +
           '<p>Есть незаконченный опрос.</p>' +
           '<button id="btn-resume" class="btn secondary" type="button">Продолжить</button>' +
         '</div>' +
-        '<a class="link" href="../">← все голосования</a>' +
+        '<a class="link" href="../">← Все голосования</a>' +
       '</div>' +
     '</section>' +
     '<section id="screen-quiz" class="screen quiz" hidden>' +
@@ -52,6 +51,7 @@
         '<p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>' +
       '</div>' +
     '</section>';
+  window.Typo.apply($app());
   function $app() { return document.getElementById("app"); }
 
   var $ = function (id) { return document.getElementById(id); };
@@ -108,9 +108,9 @@
   // ---------- Старт ----------
   function showStart() {
     var s = load();
-    $("vote-title").textContent = VOTE.title;
-    var about = $("vote-about");
-    about.textContent = VOTE.about || ""; about.hidden = !VOTE.about;
+    $("vote-kicker").textContent = T(VOTE.kicker || "");
+    $("vote-title").textContent = T(VOTE.title);
+    $("vote-about").textContent = T(VOTE.about || "");
     var r = $("resume");
     if (s && s.answers.length && run(shuffled(allIds(), s.seed), s.answers).q) {
       r.hidden = false;
@@ -131,7 +131,7 @@
     el.textContent = "";
     var nm = document.createElement("span"); nm.className = "name"; nm.textContent = item.name;
     var dm = document.createElement("span"); dm.className = "domains"; dm.textContent = item.domains.join(" · ");
-    var ds = document.createElement("span"); ds.className = "desc"; ds.textContent = item.desc;
+    var ds = document.createElement("span"); ds.className = "desc"; ds.textContent = T(item.desc);
     el.appendChild(nm); el.appendChild(dm); el.appendChild(ds);
     el.setAttribute("aria-label", item.name + ". " + item.domains.join(", "));
   }
@@ -196,13 +196,13 @@
     var ol = $("result"); ol.textContent = "";
     resultItems().forEach(function (it, i) {
       var li = document.createElement("li");
-      var p = document.createElement("span"); p.className = "place"; p.textContent = (i + 1) + ".";
-      var w = document.createElement("span");
+      var m = document.createElement("span"); m.className = "medal m" + (i < 3 ? i + 1 : "n"); m.textContent = i + 1; m.setAttribute("aria-hidden", "true");
+      var w = document.createElement("span"); w.className = "who";
       var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = it.name;
       var dm = document.createElement("span"); dm.className = "dm"; dm.textContent = it.domains.join(" / ");
-      w.appendChild(nm); w.appendChild(dm); li.appendChild(p); li.appendChild(w); ol.appendChild(li);
+      w.appendChild(nm); w.appendChild(dm); li.appendChild(m); li.appendChild(w); ol.appendChild(li);
     });
-    $("final-lead").textContent = "Вот твоя " + topNom + " — остальные места нам не важны.";
+    $("final-lead").textContent = T("Вот твоя " + topNom + " — остальные места нам не важны.");
     resetCopyButton();
     show("final");
     startCelebration();
@@ -243,23 +243,23 @@
   var THANKS = ["Спасибо", "Thank you", "Gracias", "Merci", "Danke", "Grazie", "Obrigado", "Dziękuję", "Hvala", "Děkuji", "Tack", "Takk",
     "Dank je", "ありがとう", "谢谢", "감사합니다", "شكرا", "धन्यवाद", "Teşekkürler", "Ευχαριστώ", "תודה", "Дякую", "Aitäh", "Kiitos",
     "Köszönöm", "Mulţumesc", "Asante", "Salamat", "Terima kasih", "Cảm ơn", "Diolch", "Рахмат", "Благодарам", "Ačiū", "Paldies"];
-  var COLORS = ["#5b4bff", "#8a5cff", "#ff5c8a", "#ff9f1c", "#14b8a6", "#3b82f6", "#f43f5e", "#22c55e"];
+  var COLORS = ["#5b4bff", "#8a5cff", "#ff5c8a", "#ff9f1c", "#14b8a6", "#3b82f6", "#f43f5e", "#22c55e"];   // конфетти
+  var WORD_TONES = 8;                                                                                      // пастельные оттенки слов: .w0 … .w7 в style.css
   var wordsTimer = null, celebrating = false, raf = 0, parts = [];
 
   function spawnWord(initial) {
     var layer = $("words");
-    if (layer.childElementCount > 70) return;
+    if (layer.childElementCount > 24) return;
     var s = document.createElement("span");
+    s.className = "w" + Math.floor(Math.random() * WORD_TONES);
     s.textContent = THANKS[Math.floor(Math.random() * THANKS.length)];
-    s.style.left = (Math.random() * 92 - 4) + "%";
-    s.style.fontSize = (18 + Math.random() * 40) + "px";
-    s.style.color = COLORS[Math.floor(Math.random() * COLORS.length)];
-    s.style.setProperty("--dur", (9 + Math.random() * 9) + "s");
-    s.style.setProperty("--delay", (initial ? -Math.random() * 12 : 0) + "s");
-    s.style.setProperty("--rot", (Math.random() * 20 - 10) + "deg");
-    s.style.setProperty("--drift", (Math.random() * 120 - 60) + "px");
-    s.style.setProperty("--op", (0.18 + Math.random() * 0.3).toFixed(2));
-    s.style.setProperty("--top", (Math.random() * 90) + "%");
+    s.style.left = (Math.random() * 90 - 6) + "%";
+    s.style.fontSize = (48 + Math.random() * 84) + "px";                     // 48–132 px
+    s.style.setProperty("--dur", (14 + Math.random() * 12) + "s");
+    s.style.setProperty("--delay", (initial ? -Math.random() * 20 : 0) + "s");
+    s.style.setProperty("--rot", (Math.random() * 16 - 8) + "deg");
+    s.style.setProperty("--drift", (Math.random() * 160 - 80) + "px");
+    s.style.setProperty("--top", (Math.random() * 80) + "%");
     s.addEventListener("animationend", function () { s.remove(); });
     layer.appendChild(s);
   }
@@ -301,9 +301,9 @@
   }
   function startCelebration() {
     celebrating = true;
-    for (var i = 0; i < (reduceMotion ? 14 : 28); i++) spawnWord(true);
+    for (var i = 0; i < (reduceMotion ? 10 : 16); i++) spawnWord(true);
     if (!reduceMotion) {
-      wordsTimer = setInterval(function () { spawnWord(false); }, 650);
+      wordsTimer = setInterval(function () { spawnWord(false); }, 1300);
       salute();
       setTimeout(function () { if (celebrating) salute(); }, 3500);
     }
