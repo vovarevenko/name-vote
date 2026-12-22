@@ -57,7 +57,8 @@ h1 { margin: 0; letter-spacing: -.02em; }
 .lead b { color: var(--text); }
 .kicker { margin: 0 0 6px; color: var(--muted); font-size: 1rem; }
 .start-card h1, .home h1 { font-size: clamp(2.1rem, 8vw, 2.8rem); line-height: 1.1; }
-.about { margin: 16px 0 24px; font-size: 1.05rem; line-height: 1.55; }
+.about { margin: 16px 0 24px; font-size: 1.05rem; line-height: 1.55; text-wrap: pretty; }
+.kicker, .lead, h1 { text-wrap: balance; }
 .start .btn.big { width: 100%; }
 .resume { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); }
 .resume p { margin: 0 0 10px; }
