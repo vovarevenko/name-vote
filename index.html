@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex">
+  <title>Выбор названия</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🗳️%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="words" class="words" aria-hidden="true"></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <!-- Старт -->
+    <section id="screen-start" class="screen start" hidden>
+      <div class="start-card">
+        <div class="emoji" aria-hidden="true">🗳️</div>
+        <h1>Выбор названия</h1>
+        <p class="lead">Помоги выбрать название для продукта. Тебе будут показывать <b>два варианта</b> — тапни тот, который нравится больше.</p>
+        <ul class="facts">
+          <li>Примерно <b id="facts-count">55</b> выборов — минут 5–7.</li>
+          <li>Можно вернуться на шаг назад. Прогресс сохраняется, если страница перезагрузится.</li>
+          <li>В конце получишь список, который можно скопировать и прислать автору в личку.</li>
+        </ul>
+        <button id="btn-start" class="btn primary big" type="button">Начать</button>
+        <div id="resume" class="resume" hidden>
+          <p>Есть незаконченный опрос: пройдено <b id="resume-done">0</b>.</p>
+          <button id="btn-resume" class="btn secondary" type="button">Продолжить</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Опрос -->
+    <section id="screen-quiz" class="screen quiz" hidden>
+      <header class="quiz-head">
+        <button id="btn-back" class="btn ghost back" type="button" aria-label="Отменить последний выбор">← Назад</button>
+        <div class="progress-text" id="progress-text" aria-live="polite"></div>
+      </header>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><i id="bar-fill"></i></div>
+      <div class="pair" id="pair">
+        <button type="button" class="card" id="card-0" aria-keyshortcuts="ArrowLeft"></button>
+        <div class="or" aria-hidden="true">или</div>
+        <button type="button" class="card" id="card-1" aria-keyshortcuts="ArrowRight"></button>
+      </div>
+      <p class="hint" id="hint">Тап по карточке — выбор. На компьютере можно ← и →</p>
+    </section>
+
+    <!-- Финал -->
+    <section id="screen-final" class="screen final" hidden>
+      <div class="final-card">
+        <h1 id="final-title" tabindex="-1">Спасибо! 🎉</h1>
+        <p class="lead">Вот твой итоговый список. Скопируй и пришли автору в личку.</p>
+        <ol id="result" class="result"></ol>
+        <div class="actions">
+          <button id="btn-copy" class="btn primary big" type="button">Скопировать</button>
+          <button id="btn-restart" class="btn secondary" type="button">Пройти заново</button>
+        </div>
+        <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="sorter.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
