@@ -39,8 +39,10 @@ h1 { margin: 0; letter-spacing: -.02em; }
 .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--accent-ink); box-shadow: 0 8px 20px rgba(91, 75, 255, .35); }
 .btn.primary.ok { background: linear-gradient(135deg, #16a34a, #22c55e); box-shadow: 0 8px 20px rgba(22, 163, 74, .35); }
 .btn.secondary { background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--line); }
-.btn.ghost { background: transparent; color: var(--muted); padding: 8px 12px; }
-.btn.ghost:disabled { opacity: .35; cursor: default; }
+/* Текстовые кнопки и ссылки: «← Назад», «Закрыть», «← все голосования», «Пройти заново» */
+.link { font: inherit; font-size: .95rem; font-weight: 600; color: var(--muted); background: none; border: 0; padding: 8px 10px; cursor: pointer; text-decoration: none; border-radius: 10px; transition: color .15s ease; }
+@media (hover: hover) { .link:hover { color: var(--accent); } }
+.link:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
 .btn.big { font-size: 1.1rem; padding: 15px 28px; }
 
 /* Старт */
@@ -52,9 +54,9 @@ h1 { margin: 0; letter-spacing: -.02em; }
 .emoji { font-size: 3rem; line-height: 1; margin-bottom: 8px; }
 .start h1 { font-size: clamp(1.8rem, 6vw, 2.4rem); }
 .lead { color: var(--muted); font-size: 1.05rem; margin: 12px 0 18px; }
-.facts { text-align: left; color: var(--muted); padding-left: 1.2em; margin: 0 0 24px; }
-.facts li { margin: 6px 0; }
-.facts b, .lead b { color: var(--text); }
+.lead b { color: var(--text); }
+.about { margin: 14px 0 0; font-size: 1.05rem; line-height: 1.5; }
+.start-card .lead { margin: 12px 0 22px; }
 .start .btn.big { width: 100%; }
 .resume { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); }
 .resume p { margin: 0 0 10px; }
@@ -62,11 +64,11 @@ h1 { margin: 0; letter-spacing: -.02em; }
 
 /* Опрос */
 .quiz { display: flex; flex-direction: column; gap: 10px; max-width: 1100px; margin: 0 auto; }
-.quiz-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.quiz-head .back { margin-left: -12px; }
-.progress-text { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; font-size: .95rem; }
-.bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; flex: none; }
-.bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .35s ease; }
+.quiz-head { display: flex; align-items: center; min-height: 40px; }
+.quiz-head .back { margin-left: -10px; }
+/* Одна полоса: полный градиент, видимая часть задаётся через clip-path (без overflow и анимации ширины) */
+.bar { --p: 0%; position: relative; z-index: 1; height: 8px; border-radius: 99px; background: var(--line); flex: none; }
+.bar i { position: absolute; inset: 0; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); clip-path: inset(0 calc(100% - var(--p)) 0 0 round 99px); transition: clip-path .35s ease; }
 .pair { flex: 1; min-height: 0; display: grid; grid-template-rows: 1fr 1fr; gap: 14px; position: relative; align-items: stretch; }
 .pair.enter .card { animation: enter .28s ease both; }
 .pair.enter .card:nth-of-type(2) { animation-delay: .04s; }
@@ -103,19 +105,19 @@ h1 { margin: 0; letter-spacing: -.02em; }
 }
 
 /* Финал */
-.final { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: start; padding-top: max(24px, env(safe-area-inset-top)); }
-.final-card { margin: 8px 0 24px; padding: 28px 22px; }
+.final { display: grid; place-items: center; }
+.final-card { position: relative; margin: 0; padding: 30px 24px 18px; }
 .final h1 { font-size: clamp(2rem, 8vw, 2.8rem); outline: none; cursor: pointer; }
-.result { list-style: none; counter-reset: p; margin: 0 0 22px; padding: 0; text-align: left; user-select: text; -webkit-user-select: text; }
-.result li { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); align-items: baseline; padding: 7px 12px; border-radius: 12px; }
-.result li:nth-child(odd) { background: var(--surface-2); }
-.result .place { font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
-.result .nm { font-weight: 700; white-space: nowrap; }
-.result .dm { color: var(--muted); font-weight: 500; margin-left: .35em; display: inline-block; white-space: nowrap; }
-.result li:nth-child(-n+3) .nm { font-size: 1.1rem; }
-.actions { display: grid; gap: 10px; margin-top: 4px; }
-.copy-status { min-height: 1.4em; margin: 12px 0 0; color: var(--ok); font-weight: 650; }
-.copy-status.err { color: #d33; }
+.final .lead { margin: 10px 0 6px; }
+.result { list-style: none; margin: 14px 0 22px; padding: 0; text-align: left; user-select: text; -webkit-user-select: text; }
+.result li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); align-items: baseline; padding: 10px 0; }
+.result .place { font-size: 1.6rem; font-weight: 300; color: var(--accent); font-variant-numeric: tabular-nums; }
+.result .nm { display: block; font-size: 1.4rem; font-weight: 750; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
+.result .dm { display: block; margin-top: 2px; color: var(--muted); font-size: .9rem; font-weight: 500; overflow-wrap: anywhere; }
+.actions { display: grid; gap: 6px; justify-items: center; }
+.actions .btn { width: 100%; }
+.copy-status:not(.err) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }  /* «Скопировано» — только для скринридеров, видимое подтверждение на кнопке */
+.copy-status.err { margin: 12px 0 0; color: #d33; font-weight: 650; }
 
 /* Праздник */
 canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
@@ -137,9 +139,8 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index:
 }
 
 /* Старт: метка голосования и ссылка на список */
+.start-card .link { margin-top: 14px; }
 .eyebrow { margin: 0 0 4px; color: var(--accent); font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; }
-.muted-link { display: inline-block; margin-top: 18px; color: var(--muted); font-size: .9rem; text-decoration: none; }
-.muted-link:hover { color: var(--accent); }
 
 /* Главная: список голосований */
 .home { display: grid; place-items: center; }
