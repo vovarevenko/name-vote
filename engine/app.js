@@ -49,6 +49,10 @@
           '<button id="btn-restart" class="link" type="button">Пройти заново</button>' +
         '</div>' +
         '<p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>' +
+        '<section class="all" aria-labelledby="all-title">' +
+          '<h2 id="all-title">Все варианты</h2>' +
+          '<ul id="all-list" class="all-list"></ul>' +
+        '</section>' +
       '</div>' +
     '</section>';
   window.Typo.apply($app());
@@ -192,16 +196,40 @@
   function resultItems() { return cur.result.slice(0, K).map(function (id) { return byId[id]; }); }
   function resultText() { return window.Format.formatList(resultItems()); }
 
+  // Значок места: золото/серебро/бронза для 1–3, нейтральный для остальных.
+  function medal(i, small) {
+    var m = document.createElement("span");
+    m.className = "medal m" + (i < 3 ? i + 1 : "n") + (small ? " sm" : "");
+    m.textContent = i + 1; m.setAttribute("role", "img"); m.setAttribute("aria-label", "Место " + (i + 1));
+    return m;
+  }
+
+  // Все варианты по алфавиту: у выбранных — значок их места, остальные приглушены.
+  function fillAll(top) {
+    var ul = $("all-list"); ul.textContent = "";
+    var place = {}; top.forEach(function (it, i) { place[it.id] = i; });
+    NAMES.slice().sort(function (a, b) { return a.name.localeCompare(b.name, "en", { sensitivity: "base" }); }).forEach(function (it) {
+      var li = document.createElement("li"), slot = document.createElement("span"), w = document.createElement("span");
+      slot.className = "slot";
+      if (place[it.id] !== undefined) slot.appendChild(medal(place[it.id], true)); else li.className = "rest";
+      var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = it.name;
+      var dm = document.createElement("span"); dm.className = "dm"; dm.textContent = it.domains.join(" / ");
+      w.className = "who"; w.appendChild(nm); w.appendChild(document.createTextNode(" ")); w.appendChild(dm);
+      li.appendChild(slot); li.appendChild(w); ul.appendChild(li);
+    });
+  }
+
   function showFinal() {
     var ol = $("result"); ol.textContent = "";
     resultItems().forEach(function (it, i) {
       var li = document.createElement("li");
-      var m = document.createElement("span"); m.className = "medal m" + (i < 3 ? i + 1 : "n"); m.textContent = i + 1; m.setAttribute("aria-hidden", "true");
+      var m = medal(i);
       var w = document.createElement("span"); w.className = "who";
       var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = it.name;
       var dm = document.createElement("span"); dm.className = "dm"; dm.textContent = it.domains.join(" / ");
       w.appendChild(nm); w.appendChild(dm); li.appendChild(m); li.appendChild(w); ol.appendChild(li);
     });
+    fillAll(resultItems());
     $("final-lead").textContent = T("Вот твоя " + topNom + " — остальные места нам не важны.");
     resetCopyButton();
     show("final");
